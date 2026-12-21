@@ -1,0 +1,48 @@
+{
+  "note": "Pre-launch Week 0 baseline initialized to zeros (no fabricated metrics). Update automatically from database + Smartlead/Instantly + Stripe webhooks every Sunday 19:00 EST.",
+  "week_label": "2026-W52-BASELINE",
+  "period_start_utc": "2026-12-21T00:00:00Z",
+  "period_end_utc": "2026-12-28T00:00:00Z",
+  "actual_metrics": {
+    "jobs_scraped_raw": 0,
+    "jobs_verified_active_48h": 0,
+    "jobs_published_live": 0,
+    "jobs_expired_archived": 0,
+    "emails_sent": 0,
+    "open_rate_pct": 0.0,
+    "click_rate_pct": 0.0,
+    "reply_rate_pct": 0.0,
+    "listings_sold_149": 0,
+    "dedicated_blasts_sold_299": 0,
+    "enterprise_subscribers_499": 0,
+    "paid_candidate_subscribers_19": 0,
+    "gross_revenue_usd": 0.0,
+    "net_mrr_usd": 0.0,
+    "error_count_unresolved": 0
+  },
+  "illustrative_90_day_weekly_targets": {
+    "jobs_scraped_raw": 600,
+    "jobs_verified_active_48h": 120,
+    "jobs_published_live": 95,
+    "jobs_expired_archived": 80,
+    "emails_sent": 250,
+    "open_rate_pct": 42.0,
+    "click_rate_pct": 6.5,
+    "reply_rate_pct": 3.2,
+    "listings_sold_149": 4,
+    "dedicated_blasts_sold_299": 1,
+    "enterprise_subscribers_499": 2,
+    "paid_candidate_subscribers_19": 75,
+    "gross_weekly_cash_usd": 895.0,
+    "target_net_mrr_usd": 2423.0
+  },
+  "error_handling_sla": {
+    "backoff_strategy": "truncated_exponential_with_full_jitter",
+    "base_delay_sec": 1.0,
+    "cap_delay_sec": 30.0,
+    "max_attempts": 4,
+    "dead_letter_log_path": "logs/errors.jsonl",
+    "retryable_http_codes": [408, 429, 500, 502, 503, 504],
+    "non_retryable_http_codes": [400, 401, 403, 404, 422]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "brand_name": "Fiat Lux Living",
+  "niche_slug": "ai-ml-infra",
+  "niche_label": "AI/ML Infrastructure",
+  "cms_provider": "wordpress",
+  "cms_rest_base": "ai-jobs",
+  "site_url_env": "SITE_URL",
+  "default_placeholder_domain": "https://fiatluxliving.com",
+  "sender_name_placeholder": "Fiat Lux Living Talent Desk",
+  "timezone_iana": "America/New_York",
+  "operator_location": "South Africa (SAST, UTC+2)",
+  "currency": "USD",
+  "pricing": {
+    "paid_candidate_early_access_monthly_usd": 19,
+    "featured_sticky_30d_usd": 149,
+    "dedicated_blast_usd": 299,
+    "enterprise_recruiter_monthly_usd": 499
+  },
+  "target_boards": {
+    "ashby": [
+      { "company": "Modal", "slug": "modal", "funding_tier": "Series B" },
+      { "company": "Anyscale", "slug": "anyscale", "funding_tier": "Series C+" },
+      { "company": "Lambda", "slug": "lambda", "funding_tier": "Series C+" },
+      { "company": "Fireworks AI", "slug": "fireworks", "funding_tier": "Series B" },
+      { "company": "Baseten", "slug": "baseten", "funding_tier": "Series C+" },
+      { "company": "Cerebras", "slug": "cerebras", "funding_tier": "Series C+" }
+    ],
+    "greenhouse": [
+      { "company": "Together AI", "slug": "togetherai", "funding_tier": "Series C+" },
+      { "company": "Scale AI", "slug": "scaleai", "funding_tier": "Series C+" },
+      { "company": "SambaNova Systems", "slug": "sambanovasystems", "funding_tier": "Series C+" },
+      { "company": "CoreWeave", "slug": "coreweave", "funding_tier": "Public" },
+      { "company": "Databricks", "slug": "databricks", "funding_tier": "Series C+" },
+      { "company": "Anthropic", "slug": "anthropic", "funding_tier": "Series C+" }
+    ]
+  },
+  "social_sources": {
+    "reddit_subreddits": ["MachineLearning", "MLOps", "forhire"],
+    "github_queries": [
+      "\"hiring\" \"AI infrastructure\" \"remote\" \"US\" in:title,body",
+      "\"hiring\" \"vLLM\" OR \"CUDA\" OR \"MLOps\" \"remote\" \"US\" in:title,body"
+    ],
+    "x_boolean_queries": [
+      "(\"hiring\" OR \"we're hiring\") (\"ML infrastructure\" OR \"AI infra\" OR \"inference\" OR \"CUDA\" OR \"vLLM\") \"remote\" (\"US\" OR \"USA\" OR \"EST\" OR \"PST\") -intern"
+    ]
+  }
+}

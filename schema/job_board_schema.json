@@ -1,0 +1,439 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jobboard-enterprise.local/schemas/job_board_schema.json",
+  "title": "Programmatic US Niche Job Board Enterprise Database Schema",
+  "description": "Normalized multi-entity schema supporting ATS ingestion, LLM enrichment, salary normalization, programmatic SEO, headless CMS publishing, newsletter curation, CAN-SPAM B2B outreach, cross-border USD billing, error logging, and weekly KPI scorecards.",
+  "type": "object",
+  "required": [
+    "job_postings",
+    "companies",
+    "lead_contacts",
+    "subscribers",
+    "outreach_events",
+    "newsletter_issues",
+    "error_logs",
+    "weekly_scorecards"
+  ],
+  "properties": {
+    "job_postings": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/JobPosting" }
+    },
+    "companies": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/Company" }
+    },
+    "lead_contacts": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/LeadContact" }
+    },
+    "subscribers": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/Subscriber" }
+    },
+    "outreach_events": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/OutreachEvent" }
+    },
+    "newsletter_issues": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/NewsletterIssue" }
+    },
+    "error_logs": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/ErrorLog" }
+    },
+    "weekly_scorecards": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/WeeklyScorecard" }
+    }
+  },
+  "$defs": {
+    "JobPosting": {
+      "type": "object",
+      "required": [
+        "job_id",
+        "dedupe_hash",
+        "niche_slug",
+        "source",
+        "title",
+        "company_id",
+        "company_name",
+        "application_url",
+        "description_markdown",
+        "required_skills",
+        "experience_tier",
+        "location",
+        "salary",
+        "seo",
+        "verification",
+        "lifecycle",
+        "monetization"
+      ],
+      "properties": {
+        "job_id": { "type": "string", "pattern": "^job_[a-zA-Z0-9_-]+$" },
+        "dedupe_hash": {
+          "type": "string",
+          "description": "SHA-256 of normalized(company_name|title|application_url)"
+        },
+        "niche_slug": {
+          "type": "string",
+          "enum": ["ai-ml-infra", "ai-cloud-security", "rust-go-systems"]
+        },
+        "source": {
+          "type": "object",
+          "required": ["platform", "external_id", "source_url", "ingested_at_utc"],
+          "properties": {
+            "platform": {
+              "type": "string",
+              "enum": [
+                "greenhouse",
+                "lever",
+                "workable",
+                "ashby",
+                "reddit",
+                "github_discussions",
+                "x_twitter",
+                "direct_employer"
+              ]
+            },
+            "external_id": { "type": "string" },
+            "source_url": { "type": "string", "format": "uri" },
+            "ingested_at_utc": { "type": "string", "format": "date-time" },
+            "posted_at_utc": { "type": ["string", "null"], "format": "date-time" },
+            "is_hidden_unadvertised": {
+              "type": "boolean",
+              "description": "True when sourced from niche forums, GitHub, X, or direct career pages absent from major aggregators"
+            }
+          }
+        },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "company_id": { "type": "string" },
+        "company_name": { "type": "string" },
+        "hiring_manager_name": { "type": ["string", "null"] },
+        "recruiter_name": { "type": ["string", "null"] },
+        "application_url": { "type": "string", "format": "uri" },
+        "description_markdown": { "type": "string" },
+        "summary_excerpt": { "type": "string", "maxLength": 320 },
+        "required_skills": {
+          "type": "array",
+          "items": { "type": "string" },
+          "uniqueItems": true
+        },
+        "experience_tier": {
+          "type": "string",
+          "enum": ["Junior", "Mid", "Senior", "Staff", "Principal", "Executive"]
+        },
+        "employment_type": {
+          "type": "string",
+          "enum": ["FULL_TIME", "CONTRACT", "PART_TIME", "FRACTIONAL"],
+          "default": "FULL_TIME"
+        },
+        "location": {
+          "type": "object",
+          "required": ["country", "work_model", "us_remote_eligible"],
+          "properties": {
+            "country": { "const": "US" },
+            "work_model": { "type": "string", "enum": ["REMOTE", "HYBRID", "ONSITE"] },
+            "us_remote_eligible": { "type": "boolean" },
+            "city": { "type": ["string", "null"] },
+            "state_code": {
+              "type": ["string", "null"],
+              "pattern": "^[A-Z]{2}$"
+            },
+            "state_name": { "type": ["string", "null"] },
+            "allowed_timezones": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "raw_location_string": { "type": "string" }
+          }
+        },
+        "salary": {
+          "type": "object",
+          "required": [
+            "currency",
+            "min_annual_usd",
+            "max_annual_usd",
+            "is_estimated",
+            "display_label"
+          ],
+          "properties": {
+            "currency": { "const": "USD" },
+            "min_annual_usd": { "type": "integer", "minimum": 0 },
+            "max_annual_usd": { "type": "integer", "minimum": 0 },
+            "equity_offered": { "type": "boolean", "default": false },
+            "bonus_notes": { "type": ["string", "null"] },
+            "is_estimated": { "type": "boolean" },
+            "display_label": {
+              "type": "string",
+              "description": "e.g., '$180,000 - $230,000 USD' or '$175,000 - $215,000 USD (Estimated Market Rate)'"
+            },
+            "estimation_model": { "type": ["string", "null"] },
+            "estimation_confidence": {
+              "type": ["number", "null"],
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "seo": {
+          "type": "object",
+          "required": [
+            "slug",
+            "canonical_url",
+            "meta_title",
+            "meta_description",
+            "semantic_tags",
+            "programmatic_hub_paths"
+          ],
+          "properties": {
+            "slug": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+            "canonical_url": { "type": "string", "format": "uri" },
+            "meta_title": { "type": "string", "maxLength": 70 },
+            "meta_description": { "type": "string", "maxLength": 165 },
+            "semantic_tags": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "programmatic_hub_paths": {
+              "type": "array",
+              "items": { "type": "string" },
+              "description": "e.g., ['/remote-ai-ml-infra-roles-2026', '/ai-ml-infra-jobs-austin-tx']"
+            },
+            "schema_org_job_posting": { "type": "object" }
+          }
+        },
+        "verification": {
+          "type": "object",
+          "required": ["is_active", "last_verified_at_utc", "http_status", "freshness_hours"],
+          "properties": {
+            "is_active": { "type": "boolean" },
+            "last_verified_at_utc": { "type": "string", "format": "date-time" },
+            "http_status": { "type": "integer" },
+            "freshness_hours": { "type": "number", "maximum": 48 },
+            "llm_enrichment_version": { "type": "string" }
+          }
+        },
+        "lifecycle": {
+          "type": "object",
+          "required": ["status", "early_access_release_at_utc", "public_release_at_utc", "expires_at_utc"],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": ["STAGED", "EARLY_ACCESS_PAID", "LIVE_PUBLIC", "EXPIRED_FILLED", "ARCHIVED"]
+            },
+            "early_access_release_at_utc": { "type": "string", "format": "date-time" },
+            "public_release_at_utc": {
+              "type": "string",
+              "format": "date-time",
+              "description": "24 hours after early_access_release_at_utc for $19/mo paid subscriber moat"
+            },
+            "expires_at_utc": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Auto-set to 30 days after publish for crawl-budget hygiene"
+            },
+            "cms_provider": {
+              "type": "string",
+              "enum": ["webflow", "ghost", "wordpress"]
+            },
+            "cms_item_id": { "type": ["string", "null"] },
+            "last_indexed_ping_utc": { "type": ["string", "null"], "format": "date-time" },
+            "index_status": {
+              "type": "string",
+              "enum": ["PENDING", "URL_UPDATED_SENT", "URL_DELETED_SENT", "FAILED"]
+            }
+          }
+        },
+        "monetization": {
+          "type": "object",
+          "required": ["listing_tier", "is_featured_sticky", "newsletter_included", "price_paid_usd"],
+          "properties": {
+            "listing_tier": {
+              "type": "string",
+              "enum": ["FREE_SCRAPED", "FEATURED_149", "DEDICATED_BLAST_299", "ENTERPRISE_499_MO"]
+            },
+            "is_featured_sticky": { "type": "boolean" },
+            "newsletter_included": { "type": "boolean" },
+            "dedicated_blast_sent": { "type": "boolean", "default": false },
+            "price_paid_usd": { "type": "number", "minimum": 0 },
+            "stripe_checkout_session_id": { "type": ["string", "null"] },
+            "stripe_payment_intent_id": { "type": ["string", "null"] },
+            "paid_at_utc": { "type": ["string", "null"], "format": "date-time" }
+          }
+        }
+      }
+    },
+    "Company": {
+      "type": "object",
+      "required": ["company_id", "name", "domain"],
+      "properties": {
+        "company_id": { "type": "string" },
+        "name": { "type": "string" },
+        "domain": { "type": "string" },
+        "funding_tier": {
+          "type": "string",
+          "enum": ["Bootstrapped", "Seed", "Series A", "Series B", "Series C+", "Public", "Unknown"]
+        },
+        "hq_state": { "type": ["string", "null"] },
+        "employee_count_band": { "type": ["string", "null"] },
+        "ats_provider": { "type": ["string", "null"] },
+        "ats_board_slug": { "type": ["string", "null"] },
+        "enterprise_plan_active": { "type": "boolean", "default": false }
+      }
+    },
+    "LeadContact": {
+      "type": "object",
+      "required": ["lead_id", "company_id", "email", "zerobounce_status", "suppressed"],
+      "properties": {
+        "lead_id": { "type": "string" },
+        "company_id": { "type": "string" },
+        "full_name": { "type": "string" },
+        "first_name": { "type": "string" },
+        "title": { "type": "string" },
+        "persona_type": {
+          "type": "string",
+          "enum": ["TALENT_ACQUISITION_LEAD", "VP_ENGINEERING_DEPT_HEAD", "FOUNDER_CEO", "RECRUITER"]
+        },
+        "email": { "type": "string", "format": "email" },
+        "enrichment_source": { "type": "string", "enum": ["apollo", "hunter", "manual"] },
+        "zerobounce_status": {
+          "type": "string",
+          "enum": ["valid", "catch-all", "invalid", "spamtrap", "abuse", "do_not_mail", "pending"]
+        },
+        "linkedin_url": { "type": ["string", "null"], "format": "uri" },
+        "suppressed": { "type": "boolean" },
+        "suppression_reason": { "type": ["string", "null"] }
+      }
+    },
+    "Subscriber": {
+      "type": "object",
+      "required": ["subscriber_id", "email", "tier", "status", "referral_code"],
+      "properties": {
+        "subscriber_id": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "tier": { "type": "string", "enum": ["FREE_WEEKLY", "PAID_EARLY_ACCESS_19_MO"] },
+        "status": { "type": "string", "enum": ["ACTIVE", "UNSUBSCRIBED", "BOUNCED"] },
+        "niche_preferences": { "type": "array", "items": { "type": "string" } },
+        "referral_code": { "type": "string" },
+        "referred_by_code": { "type": ["string", "null"] },
+        "referral_count": { "type": "integer", "minimum": 0 },
+        "stripe_customer_id": { "type": ["string", "null"] },
+        "jurisdiction": { "type": "string", "enum": ["US", "ZA", "OTHER"] },
+        "consent_timestamp_utc": { "type": "string", "format": "date-time" }
+      }
+    },
+    "OutreachEvent": {
+      "type": "object",
+      "required": ["event_id", "lead_id", "job_id", "sequence_step", "status", "scheduled_at_utc"],
+      "properties": {
+        "event_id": { "type": "string" },
+        "lead_id": { "type": "string" },
+        "job_id": { "type": "string" },
+        "provider": { "type": "string", "enum": ["smartlead", "instantly"] },
+        "campaign_id": { "type": "string" },
+        "sequence_step": { "type": "integer", "enum": [1, 2, 3] },
+        "subject": { "type": "string" },
+        "status": {
+          "type": "string",
+          "enum": ["SCHEDULED", "SENT", "DELIVERED", "OPENED", "CLICKED", "REPLIED", "BOUNCED", "UNSUBSCRIBED", "CONVERTED"]
+        },
+        "scheduled_at_utc": { "type": "string", "format": "date-time" },
+        "sent_at_utc": { "type": ["string", "null"], "format": "date-time" },
+        "list_unsubscribe_url": { "type": "string", "format": "uri" }
+      }
+    },
+    "NewsletterIssue": {
+      "type": "object",
+      "required": ["issue_id", "subject", "scheduled_dispatch_utc", "featured_job_ids", "provider", "status"],
+      "properties": {
+        "issue_id": { "type": "string" },
+        "issue_number": { "type": "integer" },
+        "subject": { "type": "string" },
+        "scheduled_dispatch_utc": { "type": "string", "format": "date-time" },
+        "featured_job_ids": {
+          "type": "array",
+          "items": { "type": "string" },
+          "maxItems": 10
+        },
+        "paid_sponsor_job_ids": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "markdown_body": { "type": "string" },
+        "provider": { "type": "string", "enum": ["beehiiv", "kit", "mailgun"] },
+        "status": { "type": "string", "enum": ["DRAFT", "SCHEDULED", "SENT", "FAILED"] },
+        "open_rate_pct": { "type": ["number", "null"] },
+        "click_rate_pct": { "type": ["number", "null"] }
+      }
+    },
+    "ErrorLog": {
+      "type": "object",
+      "required": ["error_id", "timestamp_utc", "module", "operation", "error_type", "attempt", "max_attempts", "resolved"],
+      "properties": {
+        "error_id": { "type": "string" },
+        "timestamp_utc": { "type": "string", "format": "date-time" },
+        "module": {
+          "type": "string",
+          "enum": ["scraper", "enrichment", "cms_publisher", "indexer", "newsletter", "lead_intel", "outreach", "billing"]
+        },
+        "operation": { "type": "string" },
+        "target_url_or_id": { "type": "string" },
+        "http_status": { "type": ["integer", "null"] },
+        "error_type": { "type": "string" },
+        "message": { "type": "string" },
+        "attempt": { "type": "integer", "minimum": 1 },
+        "max_attempts": { "type": "integer", "minimum": 1 },
+        "next_retry_delay_sec": { "type": ["number", "null"] },
+        "resolved": { "type": "boolean" }
+      }
+    },
+    "WeeklyScorecard": {
+      "type": "object",
+      "required": ["week_label", "period_start_utc", "period_end_utc", "metrics"],
+      "properties": {
+        "week_label": { "type": "string" },
+        "period_start_utc": { "type": "string", "format": "date-time" },
+        "period_end_utc": { "type": "string", "format": "date-time" },
+        "metrics": {
+          "type": "object",
+          "required": [
+            "jobs_scraped_raw",
+            "jobs_verified_active_48h",
+            "jobs_published_live",
+            "jobs_expired_archived",
+            "emails_sent",
+            "open_rate_pct",
+            "click_rate_pct",
+            "reply_rate_pct",
+            "listings_sold_149",
+            "dedicated_blasts_sold_299",
+            "enterprise_subscribers_499",
+            "paid_candidate_subscribers_19",
+            "gross_revenue_usd",
+            "net_mrr_usd",
+            "error_count_unresolved"
+          ],
+          "properties": {
+            "jobs_scraped_raw": { "type": "integer", "minimum": 0 },
+            "jobs_verified_active_48h": { "type": "integer", "minimum": 0 },
+            "jobs_published_live": { "type": "integer", "minimum": 0 },
+            "jobs_expired_archived": { "type": "integer", "minimum": 0 },
+            "emails_sent": { "type": "integer", "minimum": 0 },
+            "open_rate_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+            "click_rate_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+            "reply_rate_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+            "listings_sold_149": { "type": "integer", "minimum": 0 },
+            "dedicated_blasts_sold_299": { "type": "integer", "minimum": 0 },
+            "enterprise_subscribers_499": { "type": "integer", "minimum": 0 },
+            "paid_candidate_subscribers_19": { "type": "integer", "minimum": 0 },
+            "gross_revenue_usd": { "type": "number", "minimum": 0 },
+            "net_mrr_usd": { "type": "number", "minimum": 0 },
+            "error_count_unresolved": { "type": "integer", "minimum": 0 }
+          }
+        }
+      }
+    }
+  }
+}
