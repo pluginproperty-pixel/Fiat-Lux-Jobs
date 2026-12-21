@@ -1,0 +1,74 @@
+name: Daily AI/ML Infra Scrape & Deploy (GitHub Pages)
+
+on:
+  schedule:
+    # 09:00 UTC daily = 04:00 AM EST (winter) / 05:00 AM EDT (summer) = 11:00 SAST
+    # Runs before the 09:00 AM EST B2B cold outreach window.
+    - cron: "0 9 * * *"
+  workflow_dispatch: # Allows manual one-click run from GitHub Actions tab
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "fiat-lux-pages"
+  cancel-in-progress: false
+
+jobs:
+  scrape-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Configure GitHub Pages Site URL
+        id: pages_url
+        run: |
+          if [ -n "${{ vars.CUSTOM_SITE_URL }}" ]; then
+            echo "SITE_URL=${{ vars.CUSTOM_SITE_URL }}" >> "$GITHUB_ENV"
+          else
+            REPO_NAME="${GITHUB_REPOSITORY#*/}"
+            OWNER="${GITHUB_REPOSITORY%%/*}"
+            echo "SITE_URL=https://${OWNER}.github.io/${REPO_NAME}" >> "$GITHUB_ENV"
+          fi
+
+      - name: Run live ATS scraper (Ashby + Greenhouse, 48h filter, 30d expiry)
+        run: python3 scrapers/run_daily_pipeline.py --live
+
+      - name: Build static job board, SEO pages, sitemap, and RSS feed
+        run: python3 pipeline/site_builder.py --live-banner
+
+      - name: Commit updated data snapshot & error logs
+        run: |
+          git config user.name "fiat-lux-bot"
+          git config user.email "bot@fiatluxliving.local"
+          git add data/enriched_jobs.json data/seen_hashes.json data/latest_run_summary.json logs/ || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(daily): sync AI/ML infrastructure jobs [skip ci]"
+            git push
+          else
+            echo "No new job changes to commit."
+          fi
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./site
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: scrape-and-build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
