@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import html
 import json
 import os
 import random
@@ -166,7 +167,7 @@ NON_TECHNICAL_TITLE_EXCLUSIONS = (
     "customer success", "support specialist", "technical support", "support engineer",
     "field marketing", "events", "pr ", "intern", "internship", "co-op", "new grad",
     "analyst, ", "fp&a", "tax ", "treasury", "datacenter technician", "electrician",
-    "it systems", "desktop support", "helpdesk",
+    "it systems", "desktop support", "helpdesk", "physical security", "workplace", "gtm ",
 )
 
 TECHNICAL_TITLE_SIGNALS = (
@@ -612,10 +613,16 @@ def slugify(text: str) -> str:
 
 
 def strip_html_to_markdown(raw: str) -> str:
-    text = re.sub(r"<(br|p|/p|li|/li|h[1-6]|/h[1-6])[^>]*>", "\n", raw, flags=re.IGNORECASE)
-    text = re.sub(r"<[^>]+>", "", text)
+    # Greenhouse returns entity-escaped HTML (&lt;div&gt;...); unescape first, then strip tags
+    text = html.unescape(raw or "")
+    text = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", text, flags=re.IGNORECASE | re.DOTALL)
+    text = re.sub(r"<(br|p|/p|li|/li|div|/div|h[1-6]|/h[1-6])[^>]*>", "\n", text, flags=re.IGNORECASE)
+    text = re.sub(r"<[^>]+>", " ", text)
+    text = html.unescape(text)
+    text = re.sub(r"[ \t]+", " ", text)
     text = re.sub(r"\n{3,}", "\n\n", text)
-    return text.strip()
+    text = "\n".join(line.strip() for line in text.splitlines())
+    return re.sub(r"\n{3,}", "\n\n", text).strip()
 
 
 def enrich_job(

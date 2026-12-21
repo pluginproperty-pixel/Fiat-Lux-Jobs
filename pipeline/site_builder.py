@@ -122,7 +122,7 @@ def render_job_detail_page(job: Dict[str, Any], brand: str, site_url: str) -> st
 """
 
 
-def build_index_html(jobs: List[Dict[str, Any]], brand: str, niche: str, site_url: str, live_banner: bool, updated_utc: str) -> str:
+def build_index_html(jobs: List[Dict[str, Any]], brand: str, niche: str, site_url: str, contact_email: str, live_banner: bool, updated_utc: str) -> str:
     jobs_json_safe = json.dumps(jobs).replace("</", "<\\/")
     if live_banner:
         banner_html = (
@@ -214,18 +214,20 @@ def build_index_html(jobs: List[Dict[str, Any]], brand: str, niche: str, site_ur
       <div class="stats" id="stats"></div>
       <div class="jobs" id="jobs"></div>
       <section class="cta-grid" aria-label="Employer & Candidate Plans">
-        <div class="cta-card"><h3>Candidate Insider Alerts</h3><div class="price">$19 <span style="font-size:13px;font-weight:500;">USD/mo</span></div><p>Get newly verified AI/ML Infrastructure roles 24 hours before they hit the public board + Sunday digest.</p></div>
-        <div class="cta-card"><h3>Featured Sticky Listing</h3><div class="price">$149 <span style="font-size:13px;font-weight:500;">USD</span></div><p>30-day pinned placement at the top of this board + inclusion in Sunday's 18:00 EST newsletter digest.</p></div>
-        <div class="cta-card"><h3>Dedicated Candidate Blast</h3><div class="price">$299 <span style="font-size:13px;font-weight:500;">USD</span></div><p>Solo email send highlighting your role directly to matching US AI/ML Infrastructure specialists.</p></div>
-        <div class="cta-card"><h3>Enterprise Recruiter Pass</h3><div class="price">$499 <span style="font-size:13px;font-weight:500;">USD/mo</span></div><p>Unlimited programmatic listings, automated ATS syncing, and priority newsletter placement.</p></div>
+        <div class="cta-card"><h3>Candidate Insider Alerts</h3><div class="price">$19 <span style="font-size:13px;font-weight:500;">USD/mo</span></div><p>Get newly verified AI/ML Infrastructure roles 24 hours before they hit the public board + Sunday digest.</p><p style="margin-top:10px;"><a href="mailto:{html.escape(contact_email)}?subject=Candidate%20Insider%20Alerts%20(%2419%2Fmo)" style="font-weight:600;color:#0f172a;">Join waitlist &rarr;</a></p></div>
+        <div class="cta-card"><h3>Featured Sticky Listing</h3><div class="price">$149 <span style="font-size:13px;font-weight:500;">USD</span></div><p>30-day pinned placement at the top of this board + inclusion in Sunday's 18:00 EST newsletter digest.</p><p style="margin-top:10px;"><a href="mailto:{html.escape(contact_email)}?subject=Feature%20a%20Role%20(%24149%20USD)" style="font-weight:600;color:#0f172a;">Feature a role &rarr;</a></p></div>
+        <div class="cta-card"><h3>Dedicated Candidate Blast</h3><div class="price">$299 <span style="font-size:13px;font-weight:500;">USD</span></div><p>Solo email send highlighting your role directly to matching US AI/ML Infrastructure specialists.</p><p style="margin-top:10px;"><a href="mailto:{html.escape(contact_email)}?subject=Dedicated%20Blast%20(%24299%20USD)" style="font-weight:600;color:#0f172a;">Book a blast &rarr;</a></p></div>
+        <div class="cta-card"><h3>Enterprise Recruiter Pass</h3><div class="price">$499 <span style="font-size:13px;font-weight:500;">USD/mo</span></div><p>Unlimited programmatic listings, automated ATS syncing, and priority newsletter placement.</p><p style="margin-top:10px;"><a href="mailto:{html.escape(contact_email)}?subject=Enterprise%20Recruiter%20Pass%20(%24499%2Fmo)" style="font-weight:600;color:#0f172a;">Request access &rarr;</a></p></div>
       </section>
     </div>
   </main>
   <footer>
     {html.escape(brand)} &middot; All prices in USD &middot;
+    <a href="mailto:{html.escape(contact_email)}">{html.escape(contact_email)}</a> &middot;
     <a href="./feed.xml">RSS Feed</a> &middot;
     <a href="./sitemap.xml">Sitemap</a> &middot;
-    <a href="./jobs.json">JSON API</a>
+    <a href="./jobs.json">JSON API</a> &middot;
+    <a href="./privacy.html">Privacy Policy</a>
   </footer>
   <script>
     const JOBS = {jobs_json_safe};
@@ -281,6 +283,47 @@ def build_index_html(jobs: List[Dict[str, Any]], brand: str, niche: str, site_ur
 """
 
 
+def build_privacy_html(brand: str, site_url: str, contact_email: str) -> str:
+    mail = html.escape(contact_email)
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — {html.escape(brand)}</title>
+  <style>
+    body {{ margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f6f7f9; color: #111827; line-height: 1.65; }}
+    header {{ background: #0f172a; color: #fff; padding: 20px; }}
+    .wrap {{ max-width: 760px; margin: 0 auto; padding: 0 20px; }}
+    a.back {{ color: #fcd34d; text-decoration: none; font-size: 14px; font-weight: 600; }}
+    main {{ padding: 28px 0 60px; }}
+    .card {{ background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 28px; }}
+    h1 {{ margin-top: 0; }}
+    h2 {{ margin-top: 24px; font-size: 18px; }}
+  </style>
+</head>
+<body>
+  <header><div class="wrap"><a class="back" href="./index.html">&larr; Back to {html.escape(brand)} Jobs</a></div></header>
+  <main><div class="wrap"><article class="card">
+    <h1>Privacy Policy &amp; Terms</h1>
+    <p><em>Effective Date: December 21, 2026</em></p>
+    <h2>1. Information We Collect</h2>
+    <p>{html.escape(brand)} aggregates publicly available US job postings from employer applicant tracking systems (e.g., Ashby, Greenhouse) and displays direct application links to employers. When you subscribe to our newsletter or contact us, we collect only the email address you provide.</p>
+    <h2>2. US CAN-SPAM Compliance</h2>
+    <p>Every commercial email includes a working one-click unsubscribe option and accurate sender identification. Opt-outs are honored promptly and never sold or reused.</p>
+    <h2>3. California Privacy Rights (CCPA/CPRA)</h2>
+    <p>We do not sell personal information. California residents may request access to or deletion of any personal data we hold by emailing <a href="mailto:{mail}">{mail}</a>.</p>
+    <h2>4. South Africa POPIA Compliance</h2>
+    <p>Operated from South Africa in accordance with the Protection of Personal Information Act (POPIA). You may request correction or deletion of your personal information or withdraw consent at any time by contacting our Information Officer at <a href="mailto:{mail}">{mail}</a>.</p>
+    <h2>5. Removal &amp; Featured Listing Requests for Employers</h2>
+    <p>Employers wishing to update, feature, or remove a listing early (for example, when a role is filled) may email <a href="mailto:{mail}">{mail}</a> and we will respond within 24 hours.</p>
+    <p><small>Contact: <a href="mailto:{mail}">{mail}</a> &middot; Postal Address: [add physical mailing address before automated cold email] &middot; Website: {html.escape(site_url)}</small></p>
+  </article></div></main>
+</body>
+</html>
+"""
+
+
 def build_sitemap(jobs: List[Dict[str, Any]], site_url: str, today: str) -> str:
     urlset = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
     home = ET.SubElement(urlset, "url")
@@ -323,6 +366,7 @@ def build_static_site(live_banner: bool = False) -> int:
     jobs = active_jobs_only(raw_jobs)
     brand = config["brand_name"]
     niche = config["niche_label"]
+    contact_email = config.get("contact_email", "pluginproperty@gmail.com")
     site_url = os.environ.get("SITE_URL", config["default_placeholder_domain"]).rstrip("/")
     now = datetime.now(timezone.utc)
     today = now.strftime("%Y-%m-%d")
@@ -340,13 +384,14 @@ def build_static_site(live_banner: bool = False) -> int:
         (page_dir / "index.html").write_text(render_job_detail_page(job, brand, site_url), encoding="utf-8")
 
     (SITE_DIR / "index.html").write_text(
-        build_index_html(jobs, brand, niche, site_url, live_banner=live_banner, updated_utc=updated_utc),
+        build_index_html(jobs, brand, niche, site_url, contact_email=contact_email, live_banner=live_banner, updated_utc=updated_utc),
         encoding="utf-8",
     )
     (SITE_DIR / "sitemap.xml").write_text(build_sitemap(jobs, site_url, today), encoding="utf-8")
     (SITE_DIR / "feed.xml").write_text(build_rss_feed(jobs, brand, niche, site_url), encoding="utf-8")
     (SITE_DIR / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {site_url}/sitemap.xml\n", encoding="utf-8")
     (SITE_DIR / "jobs.json").write_text(json.dumps(jobs, indent=2), encoding="utf-8")
+    (SITE_DIR / "privacy.html").write_text(build_privacy_html(brand, site_url, contact_email=contact_email), encoding="utf-8")
     (SITE_DIR / ".nojekyll").write_text("", encoding="utf-8")
 
     print(f"[PASS] Built complete static site bundle ({len(jobs)} active roles + SEO pages + RSS + sitemap) -> {SITE_DIR}")
